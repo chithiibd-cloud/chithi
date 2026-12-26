@@ -12,25 +12,30 @@ interface Props {
   intro?: string;
   toc?: { id: string; label: string }[];
   dated?: boolean;
+  /** One line under the intro, such as a reading time. */
+  meta?: string;
   eyebrow?: string;
   badge?: string;
   /** Trail below Home, ending with this page. Shown above the title and sent as BreadcrumbList. */
   breadcrumbs?: Crumb[];
+  /** Extra structured data for this page. */
+  jsonLd?: Record<string, unknown>[];
 }
-const { title, metaTitle, description, intro, toc = [], dated = true, eyebrow = "Trust and legal", badge, breadcrumbs = [] } =
+const { title, metaTitle, description, intro, toc = [], dated = true, meta, eyebrow = "Trust and legal", badge, breadcrumbs = [], jsonLd = [] } =
   Astro.props;
 ---
 
-<Base title={title} metaTitle={metaTitle} description={description} breadcrumbs={breadcrumbs}>
-  <div class="border-b border-line bg-sand">
+<Base title={title} metaTitle={metaTitle} description={description} breadcrumbs={breadcrumbs} jsonLd={jsonLd}>
+  <div class="page-head on-night" data-night>
     <div class="container-site pt-16 pb-14 sm:pt-24 sm:pb-20">
       {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
       <p class="eyebrow">{eyebrow}</p>
       <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 class="h1">{title}</h1>
+        <h1 class="h1 max-w-[22ch]">{title}</h1>
         {badge && <span class="rounded-full bg-ok-soft px-3 py-1 text-label font-medium text-ok-ink">{badge}</span>}
       </div>
       {intro && <p class="lead mt-6">{intro}</p>}
+      {meta && <p class="mt-8 text-label font-medium text-muted">{meta}</p>}
       {
         dated && (
           <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-label text-muted">
@@ -51,7 +56,7 @@ const { title, metaTitle, description, intro, toc = [], dated = true, eyebrow = 
     {
       toc.length > 0 ? (
         <aside class="no-print lg:col-span-3">
-          <nav aria-label="On this page" class="border-t border-line pt-5">
+          <nav aria-label="On this page" class="toc border-t border-line-strong pt-5 lg:sticky lg:top-[calc(var(--nav)+2rem)]">
             <p class="text-label font-medium text-muted">On this page</p>
             <ol class="mt-4 space-y-2.5 text-[0.95rem]">
               {toc.map((t) => (
@@ -72,4 +77,5 @@ const { title, metaTitle, description, intro, toc = [], dated = true, eyebrow = 
       <slot />
     </article>
   </div>
+  <slot name="after" />
 </Base>

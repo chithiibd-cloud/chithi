@@ -1,0 +1,53 @@
+---
+// Layout for one guide: the text page layout with Article data, the date, and links to the other guides.
+import Legal from './Legal.astro';
+import { articleSchema } from '../config/schema';
+import { guide, guides } from '../data/guides';
+import { guideDate, guideMinutes } from '../data/guideMinutes';
+import CoverCard from '../components/CoverCard.astro';
+import CTA from '../components/CTA.astro';
+
+interface Props {
+  slug: string;
+  intro: string;
+  toc: { id: string; label: string }[];
+}
+const { slug, intro, toc } = Astro.props;
+const g = guide(slug);
+const crumbs = [
+  { name: 'Guides', href: '/guides' },
+  { name: g.title, href: `/guides/${g.slug}` },
+];
+---
+
+<Legal
+  title={g.title}
+  metaTitle={g.metaTitle}
+  description={g.description}
+  intro={intro}
+  toc={toc}
+  dated={false}
+  meta={`${guideMinutes(slug)} min read · Updated ${guideDate(g.updated)}`}
+  eyebrow="Guide"
+  breadcrumbs={crumbs}
+  jsonLd={[articleSchema(g)]}
+>
+  <slot />
+  <Fragment slot="after">
+    <section class="section section-sand no-print">
+      <div class="container-site">
+        <h2 class="h2">More guides</h2>
+        <ul class="mt-12 grid gap-6 md:grid-cols-2">
+          {
+            guides.filter((o) => o.slug !== slug).map((o) => (
+              <li>
+                <CoverCard href={`/guides/${o.slug}`} icon={o.icon} title={o.title} body={o.description} meta={`${guideMinutes(o.slug)} min read`} action="Read the guide" art={o.art} heading="h3" />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+    <CTA />
+  </Fragment>
+</Legal>

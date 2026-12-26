@@ -26,6 +26,7 @@ Open the folder in VS Code through `chithii.code-workspace`.
 | `npm run preview` | Serve the built `dist/` |
 | `npx wrangler dev` | Run the Worker + built assets locally (needs `npm run build` first; secrets in `.dev.vars`) |
 | `npm run brand` | Regenerate the logo, favicons, app icons and OG image from `scripts/brand-assets.mjs` (the mark is drawn there; masters in `logo/*.svg`) |
+| `npm run art` | Redraw the threads-of-light pictures in `public/art/` |
 
 Preview configs for Claude are in `.claude/launch.json` (`chithii-dev`, `chithii-preview`).
 
@@ -64,7 +65,10 @@ so pull before editing that file.
   Base adds Organization + WebSite on every page. Never add ratings, reviews or claims the page doesn't show.
 - `/solutions/*`: one landing page per search intent, from `src/data/solutions.ts` (template
   `src/pages/solutions/[slug].astro`). Every claim must come from `features.ts` or pricing data; no hard-coded prices.
+- `/guides/*`: practical guides, listed in `src/data/guides.ts`, one `.astro` file each in `src/pages/guides/` with
+  `src/layouts/Guide.astro` (Article data, date, links to the others). Facts about Meta link to Meta's own page.
 - Pages below `/integrations` and `/solutions` pass `breadcrumbs` (shown on the page and sent as BreadcrumbList).
+- "Book a demo" links go to `/contact#demo`, which writes an email in the visitor's own mail app (`public/js/demo-request.js`; nothing is posted).
 - `/llms.txt` (`src/pages/llms.txt.ts`) is the summary AI assistants read, built from the same data as the pages.
 - The Worker 301s http → https and `/x/`, `/x.html`, `/index.html` → the clean URL (`cleanPath`).
 - Product term is **workspace** (formerly "project"); data keys `projects` / `extraProject` stay for the admin portal.
@@ -80,7 +84,8 @@ so pull before editing that file.
 - **Keep URLs stable.** `/integrations/facebook` and `/integrations/instagram` are referenced by Meta
   app reviewers. Don't rename pages without a redirect in `public/_redirects`.
 - **Never market on the public site:** WhatsApp Legacy / QR-linked WhatsApp, Broadcast, Add Number to Groups,
-  Groups Admin Maker (Meta app-review risk). WhatsApp is presented only via the official Cloud API.
+  Groups Admin Maker, WhatsApp groups (they run only on QR-linked numbers) (Meta app-review risk). "Team groups" are the team's own
+  internal groups (messages, calls, reports) and may be shown. WhatsApp is presented only via the official Cloud API.
 - Messenger and Instagram are live (Meta-approved) — never "coming soon".
 - No unverifiable claims ("best", "first", invented customer numbers or testimonials).
 - Launch: grand launch is 1 January 2027 00:00 Dhaka (`site.launch`); `public/js/launch.js` flips the
@@ -93,11 +98,13 @@ so pull before editing that file.
   (pale mint #e9f2ee) for alternate sections, night bands for the close and footer; Manrope (display 500), Noto Sans Bengali
   for Bangla. Use the tokens (`page`, `sand`, `card`, `ink`, `muted`, `line`, `brand`, `night-*`), never the removed
   old names (`tide*`, `accent*`, `mist`, `marigold*`), gradients, violet or shadows at rest.
+- **Threads of light** is the site's one picture world: live in the homepage hero (`public/js/threads.js`, WebGL2), still artwork
+  elsewhere (`public/art/`, regenerate with `npm run art` from `scripts/threads-art.mjs`; classes `art art-*`). Every other page opens with `page-head on-night` + `data-night`. See the design system.
 - Shared classes in `src/styles/global.css`: `container-site`, `section`, `h1`/`h2`/`h3`/`lead`/`eyebrow`, `btn btn-primary`
   / `btn-secondary` (`btn-light` / `btn-ghost-dark` on night), `card`, `card-link`, `chip-icon`, `link-arrow`, `nav-word`,
   `app-frame`. Page-only CSS goes in `src/styles/pages/<page>.css`, imported by the page.
 - Motion is the hover layer only (buttons step 1px, linked cards lift 2px, underlines draw; 140/200 ms). Nothing
-  moves on scroll. Everything rests under `prefers-reduced-motion`.
+  moves on scroll except the homepage hero's inbox tilt and the one scroll story (`home/ChatStory.astro`, `public/js/chat-story.js`; its markup is the finished picture). Everything rests under `prefers-reduced-motion`.
 - The launch popup opens after half the page or 20 s, once per phase — never on arrival.
 
 ## Conventions

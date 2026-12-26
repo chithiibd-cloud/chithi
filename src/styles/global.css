@@ -40,6 +40,9 @@
   --color-night-muted: #a9c7bd;
   --color-night-line: color-mix(in oklab, #eaf4f0 20%, transparent);
 
+  /* The light in the threads: ticks and small marks on night grounds only */
+  --color-glow: #8ff0d2;
+
   /* Status, used small (a dot, a badge) */
   --color-ok: #15803d;
   --color-ok-soft: #dcefdc;
@@ -254,11 +257,77 @@
     box-shadow: 0 30px 60px -30px rgb(11 61 51 / 0.28);
   }
 
+  /* Threads of light: the dark artwork grounds (public/art, drawn by scripts/threads-art.mjs). One picture a section. */
+  .art { background: var(--color-night-deep) center / cover no-repeat; }
+  .art-ai { background-image: url('/art/threads-ai.webp'); }
+  .art-commerce { background-image: url('/art/threads-commerce.webp'); }
+  .art-reports { background-image: url('/art/threads-reports.webp'); }
+  .art-story { background-image: url('/art/threads-story.webp'); }
+  /* The words stand on the left, so the picture is darkened there. */
+  .art-close { background-image: linear-gradient(90deg, rgb(7 43 36 / 0.85) 40%, rgb(7 43 36 / 0) 68%), url('/art/threads-close.webp'); background-position: 0 0, 100% 100%; }
+  @media (max-width: 1279px) {
+    /* Narrow: the words need the whole width, so the light keeps to the foot of the band. */
+    .art-close { background-image: linear-gradient(rgb(7 43 36 / 0.78) 55%, rgb(7 43 36 / 0.2)), url('/art/threads-close.webp'); background-position: 0 0, 78% 100%; }
+  }
+
+  .art-inbox { background-image: url('/art/threads-inbox.webp'); }
+
+  /* Page heads: night, the picture on the right, darkened under the words on the left. */
+  .page-head { background: var(--color-night-deep) 100% 100% / cover no-repeat; --head-art: url('/art/threads-head-page.webp'); background-image: linear-gradient(90deg, rgb(7 43 36 / 0.9) 42%, rgb(7 43 36 / 0) 72%), var(--head-art); }
+  /* Words along the foot too (the facts on /about). */
+  @media (min-width: 1280px) {
+    .page-head.is-wide { background-image: linear-gradient(0deg, rgb(7 43 36 / 0.92) 26%, rgb(7 43 36 / 0) 52%), linear-gradient(90deg, rgb(7 43 36 / 0.9) 42%, rgb(7 43 36 / 0) 72%), var(--head-art); }
+  }
+  .page-head.is-pricing { --head-art: url('/art/threads-head-pricing.webp'); }
+  .page-head.is-whatsapp { --head-art: url('/art/threads-head-whatsapp.webp'); }
+  .page-head.is-messenger { --head-art: url('/art/threads-head-messenger.webp'); }
+  .page-head.is-instagram { --head-art: url('/art/threads-head-instagram.webp'); }
+  @media (max-width: 1279px) {
+    .page-head { background-image: linear-gradient(rgb(7 43 36 / 0.8), rgb(7 43 36 / 0.8)), var(--head-art); }
+  }
+
+  /* Covers on list cards, and the channel cards on /integrations (each in its channel's light). */
+  .cover { background-position: 100% 70%; }
+  .cover-whatsapp { background-image: url('/art/threads-head-whatsapp.webp'); }
+  .channel-card.page-head { border-color: var(--color-night); background-image: linear-gradient(rgb(7 43 36 / 0.62), rgb(7 43 36 / 0.82)), var(--head-art); }
+  .channel-card.page-head,
+  .channel-card.page-head:hover { color: var(--color-ink); }
+
+  /* A dark ground: the same tokens in their night values, so ordinary markup reads on it. Cards and product
+     windows inside go back to day (as does anything marked on-day). */
+  .on-night {
+    --color-ink: #eaf4f0;
+    --color-muted: #a9c7bd;
+    --color-line: rgb(234 244 240 / 0.2);
+    --color-line-strong: rgb(234 244 240 / 0.4);
+    --color-card: #145247;
+    --color-brand-soft: rgb(234 244 240 / 0.1);
+    color: var(--color-ink);
+  }
+  .on-night :is(.card, .app-frame, .on-day):not(.on-night) {
+    --color-ink: #0c2f28;
+    --color-muted: #45635b;
+    --color-line: rgb(12 47 40 / 0.14);
+    --color-line-strong: rgb(12 47 40 / 0.3);
+    --color-card: #ffffff;
+    --color-brand-soft: color-mix(in oklab, #0d7c66 9%, #ffffff);
+    color: var(--color-ink);
+  }
+  .on-night .btn-primary { background: #eaf4f0; color: #0b3d33; }
+  .on-night .btn-primary:hover { background: #f8faf8; color: #0b3d33; }
+  .on-night .btn-secondary:hover { background: rgb(234 244 240 / 0.08); }
+  /* Buttons in a white card on a dark ground are day buttons again. */
+  .on-night :is(.card, .on-day):not(.on-night) .btn-primary { background: var(--color-brand); color: var(--color-night-text); }
+  .on-night :is(.card, .on-day):not(.on-night) .btn-primary:hover { background: var(--color-brand-hover); color: var(--color-night-text); }
+  .on-night :is(.card, .on-day):not(.on-night) .btn-secondary:hover { background: color-mix(in oklab, #0c2f28 4%, transparent); }
+
   .lead-muted { color: var(--color-muted); }
 
   /* Old gradient classes: no gradients in the redesign. Kept only until every page has moved. */
 
   /* Long-form legal and trust pages */
+  /* A long index scrolls by itself while it follows the reader. */
+  @media (min-width: 1024px) { .toc { max-height: calc(100vh - var(--nav) - 4rem); overflow-y: auto; } }
   .prose-legal {
     @apply max-w-[44rem] text-[1.0625rem] leading-[1.75] text-ink;
   }
@@ -278,7 +347,26 @@
   .prose-legal .note { @apply my-6 rounded-[12px] border border-line bg-sand px-5 py-4 text-[1rem]; }
 }
 
-/* ---- Motion: only the hover layer and visitor-made changes. Nothing moves on scroll. ------------------- */
+/* ---- The recommended plan (homepage and /pricing) ---- */
+.card.card-night,
+.card.card-night:hover { border-color: var(--color-night); background: var(--color-night) url('/art/threads-close.webp') 60% 100% / auto 130%; color: var(--color-night-text); }
+.card-night { position: relative; isolation: isolate; overflow: hidden; }
+.card-night::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(7 43 36 / 0.74); }
+.card-night .plan-quiet { color: var(--color-night-muted); }
+.card-night .plan-tick { color: var(--color-glow); }
+.card-night .border-line { border-color: var(--color-night-line); }
+
+/* ---- The header over a night section (public/js/header-night.js; unlayered, so it wins over the utilities in Header.astro) ---- */
+.site-header { transition: background-color var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease); }
+.site-header.is-night { border-color: var(--color-night-line); background: var(--color-night-deep); }
+.is-night .nav-word,
+.is-night summary.btn-secondary { color: var(--color-night-text); }
+.is-night summary.btn-secondary { border-color: color-mix(in oklab, #eaf4f0 40%, transparent); }
+.is-night .btn-primary:not(.menu-panel *) { background: var(--color-night-text); color: var(--color-night); }
+.is-night .logo-day,
+.site-header:not(.is-night) .logo-night { display: none; }
+
+/* ---- Motion: only the hover layer and visitor-made changes. Only the homepage story moves on scroll. ------------------- */
 @media (prefers-reduced-motion: no-preference) {
   .menu-panel {
     transition: opacity var(--m-out) var(--m-ease), transform var(--m-out) var(--m-ease);
